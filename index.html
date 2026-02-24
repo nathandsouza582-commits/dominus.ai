@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dominus AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f0f0f;
+            color: white;
+        }
+
+        nav {
+            background: #111;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav h2 {
+            margin: 0;
+            color: #00ffff;
+        }
+
+        .home {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .home h1 {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .home p {
+            color: #00ffff;
+            font-size: 20px;
+        }
+
+        .chat-section {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 600px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        #chatbox {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #333;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-area {
+            display: flex;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #00ffff;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: white;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Dominus AI</h2>
+</nav>
+
+<section class="home">
+    <h1>Dominus AI</h1>
+    <p>Powering Intelligence. Shaping the Future.</p>
+</section>
+
+<section class="chat-section">
+    <div class="chat-container">
+
+        <div id="chatbox"></div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ask Dominus AI...">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+
+    </div>
+</section>
+
+<script>
+async function sendMessage() {
+
+    const inputField = document.getElementById("userInput");
+    const chatbox = document.getElementById("chatbox");
+    const userText = inputField.value;
+
+    if (!userText) return;
+
+    // Show user message
+    chatbox.innerHTML += "<p><b>You:</b> " + userText + "</p>";
+    inputField.value = "";
+
+    try {
+
+        const response = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer YOUR_API_KEY_HERE"
+            },
+            body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: [
+                    { role: "system", content: "You are Dominus AI, a futuristic assistant." },
+                    { role: "user", content: userText }
+                ]
+            })
+        });
+
+        const data = await response.json();
+        const botReply = data.choices[0].message.content;
+
+        chatbox.innerHTML += "<p><b>Dominus AI:</b> " + botReply + "</p>";
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+    } catch (error) {
+        chatbox.innerHTML += "<p><b>Error:</b> Something went wrong.</p>";
+    }
+}
+</script>
+
+</body>
+</html>
